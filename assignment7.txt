@@ -1,0 +1,258 @@
+qustion 1
+db.createCollection("books")
+{ ok: 1 }
+
+qustion 2
+db.authors.insertOne({name:"ali",natoinality:"egyptian"})
+{
+  acknowledged: true,
+  insertedId: ObjectId('68694a827ec8c1e8313abc0d')
+}
+
+qustion 3
+db.createCollection("logs", { capped: true, size: 1048576 });
+{ ok: 1 }
+
+qustion 4
+db.books.createIndex({ title: 1 });
+
+qustion 5
+db.books.insertOne({
+  title: "fgfgf",
+  author: "ana",
+  year: 2005
+});
+{
+  acknowledged: true,
+  insertedId: ObjectId('686953267ec8c1e8313abc0e')
+}
+
+qustion 6
+db.books.insertMany([
+  {
+    title: "dfdf",
+    author: "ueubfej",
+    year: 1999
+  },
+  {
+    title: "hghg",
+    author: "jdubcbgru",
+    year: 1900
+  },
+  {
+    title: "lala",
+    author: "kjhg",
+    year: 1800
+  }
+]);
+ { acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('686954847ec8c1e8313abc0f'),
+    '1': ObjectId('686954847ec8c1e8313abc10'),
+    '2': ObjectId('686954847ec8c1e8313abc11')
+  }
+}
+
+qustion 7
+db.logs.insertOne({
+  book_id: "64b5c2d8a123456ef8914",
+  action: "borrowed"
+});
+{
+  acknowledged: true,
+  insertedId: ObjectId('6869568c7ec8c1e8313abc12')
+}
+
+qustion 8
+db.books.updateOne(
+  { title: "dfdf" },
+  { $set: { year: 2022 } }
+);
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+qustion 9
+db.books.findOne({ title: "lala" });
+{
+  _id: ObjectId('686954847ec8c1e8313abc11'),
+  title: 'lala',
+  author: 'kjhg',
+  year: 1800
+}
+
+qustion 10
+db.books.find({
+  year: { $gte: 1990, $lte: 2010 }
+});
+{
+  _id: ObjectId('686953267ec8c1e8313abc0e'),
+  title: 'fgfgf',
+  author: 'ana',
+  year: 2005
+}
+
+qustion 11
+db.books.find({ title: /ghgh/ });
+
+qustion 12
+db.books.find().sort({ year: -1 }).skip(2).limit(3);
+{
+  _id: ObjectId('686954847ec8c1e8313abc10'),
+  title: 'hghg',
+  author: 'jdubcbgru',
+  year: 1900
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc11'),
+  title: 'lala',
+  author: 'kjhg',
+  year: 1800
+}
+
+question 13
+db.books.find({
+  year: { $type: "int" }
+});
+{
+  _id: ObjectId('686953267ec8c1e8313abc0e'),
+  title: 'fgfgf',
+  author: 'ana',
+  year: 2005
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc0f'),
+  title: 'dfdf',
+  author: 'ueubfej',
+  year: 2022
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc10'),
+  title: 'hghg',
+  author: 'jdubcbgru',
+  year: 1900
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc11'),
+  title: 'lala',
+  author: 'kjhg',
+  year: 1800
+}
+
+question 14
+db.books.find({
+  author: { $nin: ["lala", "abdo"] }
+});
+{
+  _id: ObjectId('686953267ec8c1e8313abc0e'),
+  title: 'fgfgf',
+  author: 'ana',
+  year: 2005
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc0f'),
+  title: 'dfdf',
+  author: 'ueubfej',
+  year: 2022
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc10'),
+  title: 'hghg',
+  author: 'jdubcbgru',
+  year: 1900
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc11'),
+  title: 'lala',
+  author: 'kjhg',
+  year: 1800
+}
+
+question 15
+db.books.deleteMany({
+  year: { $lt: 2000 }
+});
+{
+  acknowledged: true,
+  deletedCount: 2
+}
+
+question 16
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $sort: { year: -1 } }
+]);
+{
+  _id: ObjectId('686954847ec8c1e8313abc0f'),
+  title: 'dfdf',
+  author: 'ueubfej',
+  year: 2022
+}
+{
+  _id: ObjectId('686953267ec8c1e8313abc0e'),
+  title: 'fgfgf',
+  author: 'ana',
+  year: 2005
+}
+
+question 17
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $project: { title: 1, author: 1, year: 1, _id: 0 } }
+]);
+{
+  title: 'fgfgf',
+  author: 'ana',
+  year: 2005
+}
+{
+  title: 'dfdf',
+  author: 'ueubfej',
+  year: 2022
+}
+
+question 18
+db.books.aggregate([
+  { $unwind: "$genres" }
+]);
+
+question 19
+db.books.aggregate([
+  {
+    $lookup: {
+      from: "logs",
+      localField: "_id",
+      foreignField: "book_id",
+      as: "logs"
+    }
+  }
+]);
+{
+  _id: ObjectId('686953267ec8c1e8313abc0e'),
+  title: 'fgfgf',
+  author: 'ana',
+  year: 2005,
+  logs: []
+}
+{
+  _id: ObjectId('686954847ec8c1e8313abc0f'),
+  title: 'dfdf',
+  author: 'ueubfej',
+  year: 2022,
+  logs: []
+}
+
+
+
+
+
+
+
+
+
+
+
